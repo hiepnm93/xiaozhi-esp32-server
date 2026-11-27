@@ -29,7 +29,7 @@ class ServerPluginExecutor(ToolExecutor):
         func_item = all_function_registry.get(tool_name)
         if not func_item:
             return ActionResponse(
-                action=Action.NOTFOUND, response=f"插件函数 {tool_name} 不存在"
+                action=Action.NOTFOUND, response=f"Hàm plugin {tool_name} không tồn tại"
             )
 
         try:
@@ -155,6 +155,6 @@ class ServerPluginExecutor(ToolExecutor):
         try:
             func_item.description["function"]["parameters"]["properties"]["source"][
                 "description"
-            ] = f"新闻源的标准中文名称，例如{sources_str}等。可选参数，如果不提供则使用默认新闻源"
+            ] = f"Tên chuẩn (tiếng Trung) của nguồn tin, ví dụ {sources_str}. Tuỳ chọn; bỏ trống thì dùng nguồn mặc định"
         except (KeyError, TypeError):
             pass

@@ -83,7 +83,7 @@ class ToolManager:
             if not tool_type:
                 return ActionResponse(
                     action=Action.NOTFOUND,
-                    response=f"工具 {tool_name} 不存在",
+                    response=f"Công cụ {tool_name} không tồn tại",
                 )
 
             # 获取对应的执行器
@@ -91,7 +91,7 @@ class ToolManager:
             if not executor:
                 return ActionResponse(
                     action=Action.ERROR,
-                    response=f"工具类型 {tool_type.value} 的执行器未注册",
+                    response=f"Chưa đăng ký bộ thực thi cho loại công cụ {tool_type.value}",
                 )
 
             # 执行工具

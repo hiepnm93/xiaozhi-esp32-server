@@ -86,7 +86,7 @@ class Dialogue:
         for missing_id in pending_tool_calls:
             dummy_tool_msg = Message(
                 role="tool",
-                content='{"status": "interrupted", "message": "动作已取消/被打断"}',
+                content='{"status": "interrupted", "message": "Hành động đã bị huỷ/ngắt"}',
                 tool_call_id=missing_id
             )
             result.append(dummy_tool_msg)
@@ -130,7 +130,7 @@ class Dialogue:
                 if current_speaker_name and current_speaker_name != UNKNOWN_SPEAKER_NAME:
                     speakers = voiceprint_config.get("speakers", [])
                     speakers_info = "\n<speakers_info>"
-                    speakers_info += f"\n当前说话人：{current_speaker_name}"
+                    speakers_info += f"\nNgười đang nói: {current_speaker_name}"
                     for speaker_str in speakers:
                         try:
                             parts = speaker_str.split(",", 2)
