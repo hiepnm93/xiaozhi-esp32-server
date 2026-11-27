@@ -1,0 +1,4 @@
+# Extras for the Vietnamese native-run branch (macOS)
+mlx-whisper
+pytest
+pytest-asyncio
