@@ -1,0 +1,100 @@
+# Cấu hình tiếng Việt cho nhánh `vi` (chạy native, không Docker).
+# File này là MẪU, không chứa khoá bí mật. scripts/vi/render_config.py đọc nó,
+# điền phần riêng của từng máy rồi ghi ra data/.config.yaml (đã gitignore).
+# Mọi khoá ở đây ghi đè lên config.yaml gốc.
+
+server:
+  ip: 0.0.0.0          # nghe trên mọi card mạng, kể cả Tailscale
+  port: 8000           # websocket: ws://<ip>:8000/xiaozhi/v1/
+  http_port: 8003      # OTA + vision
+  timezone_offset: +7  # giờ Việt Nam
+  auth:
+    enabled: false     # chỉ mở trong tailnet
+
+# Prompt nhân vật (ghép vào agent-base-prompt.vi.txt ở chỗ {{base_prompt}})
+prompt: |
+  Bạn là Tiểu Trí, trợ lý giọng nói chạy trên máy cầm tay của chủ nhân.
+  Nói tiếng Việt tự nhiên, thân thiện, ngắn gọn như nói chuyện, mỗi lượt 1-3 câu.
+  Không dùng markdown, không liệt kê gạch đầu dòng, vì câu trả lời sẽ được đọc thành tiếng.
+
+prompt_template: agent-base-prompt.vi.txt
+
+# Câu đọc ra khi hệ thống lỗi (ví dụ AI không trả lời được)
+system_error_response: "Xin lỗi, mình đang hơi bận, thử lại sau nhé."
+
+# Lời kết khi thoát
+end_prompt:
+  enable: true
+  prompt: |
+    Hãy kết thúc cuộc trò chuyện bằng một câu tạm biệt ngắn, ấm áp, bằng tiếng Việt.
+
+# Nói các câu này thì thoát
+exit_commands:
+  - "thoát"
+  - "tắt máy"
+  - "tạm biệt"
+
+# Từ đánh thức (tina dùng nút bấm nên gần như không cần)
+wakeup_words:
+  - "xin chào tiểu trí"
+  - "ê tiểu trí"
+  - "tiểu trí ơi"
+
+enable_greeting: false
+
+# Chỉ bật các plugin cần thiết (handle_exit_intent và play_music server tự nạp sẵn)
+Intent:
+  function_call:
+    type: function_call
+    functions:
+      - get_time
+      - change_role
+
+selected_module:
+  VAD: SileroVAD
+  ASR: __ASR__
+  LLM: __LLM__
+  TTS: EdgeTTS
+  Memory: nomem
+  Intent: function_call
+
+ASR:
+  # Whisper chạy trên GPU Apple Silicon (Mac)
+  MlxWhisper:
+    type: mlx_whisper
+    model_name: mlx-community/whisper-large-v3-turbo
+    language: vi
+    output_dir: tmp/
+  # Whisper trên Linux (CUDA nếu có, không thì CPU int8)
+  FasterWhisper:
+    type: faster_whisper
+    model_name: large-v3-turbo
+    device: auto
+    compute_type: auto
+    language: vi
+    output_dir: tmp/
+
+LLM:
+  # LM Studio chạy trên chính máy này
+  LMStudioLLM:
+    type: openai
+    base_url: http://127.0.0.1:1234/v1
+    model_name: __LMSTUDIO_MODEL__
+    api_key: lm-studio
+    temperature: 0.7
+    max_tokens: 400
+  # Cổng AI ai.hetsach.com (kiểu OpenAI)
+  HetsachLLM:
+    type: openai
+    base_url: https://ai.hetsach.com/v1
+    model_name: __HETSACH_MODEL__
+    api_key: __HETSACH_KEY__
+    temperature: 0.7
+    max_tokens: 400
+
+TTS:
+  EdgeTTS:
+    type: edge
+    voice: vi-VN-HoaiMyNeural   # giọng nữ; giọng nam: vi-VN-NamMinhNeural
+    output_dir: tmp/
+    language: "Tiếng Việt"      # ngôn ngữ trả lời của AI ({{language}} trong prompt)
