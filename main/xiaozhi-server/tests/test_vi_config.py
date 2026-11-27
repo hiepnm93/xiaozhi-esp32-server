@@ -17,6 +17,7 @@ def test_render_lmstudio(tmp_path):
     render("lmstudio", out, None, asr="MlxWhisper")
     cfg = merge_configs(read_config("config.yaml"), read_config(out))
     assert cfg["selected_module"]["ASR"] == "MlxWhisper"
+    assert cfg["server"]["port"] == 8010
     assert cfg["selected_module"]["LLM"] == "LMStudioLLM"
     assert cfg["LLM"]["LMStudioLLM"]["base_url"] == "http://127.0.0.1:1234/v1"
     assert cfg["LLM"]["LMStudioLLM"]["model_name"] == "gemma-4-e4b-it"
@@ -47,3 +48,18 @@ def test_no_chinese_in_vi_keys(tmp_path):
     cfg = read_config(out)
     for k in ["prompt", "system_error_response", "exit_commands", "wakeup_words", "end_prompt"]:
         assert not HAN.search(str(cfg[k])), k
+
+
+def test_lmstudio_disables_reasoning(tmp_path):
+    out = tmp_path / ".config.yaml"
+    render("lmstudio", out, None)
+    assert read_config(out)["LLM"]["LMStudioLLM"]["extra_body"] == {"reasoning_effort": "none"}
+
+
+def test_openai_provider_merges_extra_body():
+    from core.providers.llm.openai.openai import LLMProvider
+    p = LLMProvider({"model_name": "m", "base_url": "http://127.0.0.1:1/v1", "api_key": "x",
+                     "extra_body": {"reasoning_effort": "none"}})
+    params: dict = {}
+    p._apply_chat_template_kwargs(params)
+    assert params["extra_body"]["reasoning_effort"] == "none"

@@ -5,7 +5,7 @@
 
 server:
   ip: 0.0.0.0          # nghe trên mọi card mạng, kể cả Tailscale
-  port: 8000           # websocket: ws://<ip>:8000/xiaozhi/v1/
+  port: 8010           # websocket: ws://<ip>:8010/xiaozhi/v1/ (8000 hay bị dịch vụ khác chiếm)
   http_port: 8003      # OTA + vision
   timezone_offset: +7  # giờ Việt Nam
   auth:
@@ -81,6 +81,9 @@ LLM:
     base_url: http://127.0.0.1:1234/v1
     model_name: __LMSTUDIO_MODEL__
     api_key: lm-studio
+    thinking: keep                 # không gửi tham số thinking kiểu cũ
+    extra_body:
+      reasoning_effort: none       # tắt chế độ "suy nghĩ" của gemma-4/qwen3 -> trả lời nhanh
     temperature: 0.7
     max_tokens: 400
   # Cổng AI ai.hetsach.com (kiểu OpenAI)

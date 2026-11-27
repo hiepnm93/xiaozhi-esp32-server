@@ -41,3 +41,16 @@ async def test_mlx_whisper_vietnamese_from_file(tmp_path):
 
 async def test_mlx_whisper_missing_artifacts_returns_empty(tmp_path):
     assert await _provider(tmp_path).speech_to_text([], "s1", None) == ("", None)
+
+
+async def test_mlx_whisper_ignores_short_tap(tmp_path):
+    pcm = b"\x00\x00" * int(16000 * 0.2)
+    text, _ = await _provider(tmp_path).speech_to_text([pcm], "s1", SimpleNamespace(pcm_bytes=pcm, file_path=None))
+    assert text == ""
+
+
+async def test_mlx_whisper_silence_gives_no_text(tmp_path):
+    import numpy as np
+    noise = (np.random.default_rng(0).normal(0, 300, 16000 * 2)).astype(np.int16).tobytes()  # 2 s low noise
+    text, _ = await _provider(tmp_path).speech_to_text([noise], "s1", SimpleNamespace(pcm_bytes=noise, file_path=None))
+    assert len(text) < 15, text

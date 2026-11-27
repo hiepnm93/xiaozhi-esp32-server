@@ -38,6 +38,9 @@ class LLMProvider(LLMProviderBase):
                 f"chat_template_kwargs 配置格式错误, 应为键值对象, 已忽略: {chat_template_kwargs!r}")
             chat_template_kwargs = None
         self.chat_template_kwargs = chat_template_kwargs or {}
+        # Optional: raw fields merged into the request body (e.g. LM Studio {"reasoning_effort": "none"})
+        extra_body = config.get("extra_body")
+        self.extra_body = extra_body if isinstance(extra_body, dict) else {}
         if "base_url" in config:
             self.base_url = config.get("base_url")
         else:
@@ -128,6 +131,8 @@ class LLMProvider(LLMProviderBase):
         """透传 chat_template_kwargs 到 extra_body(仅 vLLM/SGLang 等自托管 OpenAI 兼容后端识别, 云服务会忽略)"""
         if self.chat_template_kwargs:
             request_params.setdefault("extra_body", {})["chat_template_kwargs"] = self.chat_template_kwargs
+        if getattr(self, "extra_body", None):
+            request_params.setdefault("extra_body", {}).update(self.extra_body)
 
     def response(self, session_id, dialogue, **kwargs):
         dialogue = self.normalize_dialogue(dialogue)
